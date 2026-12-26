@@ -140,6 +140,7 @@ h2{font-size:24px}
 .archive time,.archive small{font-size:15px;color:var(--soft);font-weight:400;flex-shrink:0}
 .archive strong{margin-right:auto;font-weight:550;font-size:18px}
 .about{margin-top:72px}
+.about-avatar{width:clamp(96px,12vw,112px);height:auto;border-radius:50%}
 .about .prose{margin-top:36px}
 dialog{color:inherit;padding:0;background:var(--paper);border:1px solid var(--line);width:min(90vw,640px);border-radius:16px;margin:14vh auto 0;box-shadow:0 18px 80px #0002}
 dialog::backdrop{background:rgba(12,23,35,.34);backdrop-filter:blur(4px)}

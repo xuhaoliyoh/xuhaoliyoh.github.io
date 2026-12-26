@@ -146,7 +146,7 @@ export function build() {
   write('archive.html', archive(posts))
   write('about.html', page({ title:'关于', nav:'about', path:'about.html', content:`
     <article class="reading about">
-      <img src="assets/duck.svg" alt="" width="76" height="72">
+      <img class="about-avatar" src="assets/psyduck-avatar.png" alt="Liyoh 的可达鸭头像" width="112" height="112">
       <h1>你好，我是 Liyoh</h1>
       <div class="prose">${parsePost(readFileSync('about.md','utf8'),'about.md',() => day()).content}</div>
       <div class="after"><a href="${github}">${icon('github')} GitHub</a><a href="feed.xml">${icon('rss')} 订阅文章</a></div>
