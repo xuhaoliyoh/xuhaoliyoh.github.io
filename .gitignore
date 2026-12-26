@@ -1,0 +1,6 @@
+node_modules/
+_site/
+drafts/
+.DS_Store
+.env*
+*.log
