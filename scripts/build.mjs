@@ -5,6 +5,7 @@ import { icon } from './icons.mjs'
 const url = 'https://xuhaoliyoh.github.io/'
 const github = 'https://github.com/xuhaoliyoh'
 const brand = 'Liyoh 的博客'
+const banner = 'images/coast-smile.webp'
 const intro = '写写代码，记下生活里有意思的小事。'
 const write = (path, html) => writeFileSync('_site/' + path, html + '\n')
 const list = (items, render) => items.map(render).join('\n')
@@ -24,7 +25,7 @@ function page({ title, description = intro, path, content, image, nav, isPost = 
 <meta property="og:title" content="${label}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="${isPost ? 'article' : 'website'}">
-<meta property="og:image" content="${coverSrc(image || 'images/coast.webp',url)}">
+<meta property="og:image" content="${coverSrc(image || banner,url)}">
 <meta property="og:url" content="${url + path}">
 <link rel="canonical" href="${url + path}">
 <link rel="alternate" type="application/rss+xml" href="${root}feed.xml" title="${brand}">
@@ -34,7 +35,7 @@ function page({ title, description = intro, path, content, image, nav, isPost = 
 <link rel="stylesheet" href="${root}assets/style.css">
 <script defer src="${root}assets/site.js"></script>
 </head>
-<body data-root="${root}">
+<body data-root="${root}"${nav === 'index' ? ' class="journal"' : ''}>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="${root}index.html" aria-label="Liyoh 首页"><img src="${root}assets/duck.svg" alt="" width="42" height="40">Liyoh</a>
   <nav aria-label="主导航">${list(tabs, ([file, name]) =>
@@ -61,7 +62,7 @@ function home(posts) {
   const categories = Array.from(new Set(posts.map(p => p.category)))
   return page({ path: '', nav: 'index', content: `
   <section class="hero" aria-labelledby="hello">
-    <img class="scene" src="images/coast.webp" fetchpriority="high" alt="戴蓝领巾的小黄鸭坐在海边，望着远处的白帆和灯塔">
+    <img class="scene" src="${banner}" fetchpriority="high" alt="戴蓝领巾的小黄鸭坐在海边的草坡上，笑着挥动翅膀">
     <div class="wrap welcome">
       <h1 id="hello">你好，我是 <em>Liyoh<svg viewBox="0 0 152 14" aria-hidden="true"><path d="M2 11Q58 -2 146 5Q158 9 142 10Q70 6 7 14Z"/></svg></em></h1>
       <p>${intro}</p>
@@ -70,7 +71,13 @@ function home(posts) {
     </div>
   </section>
   <section class="wrap entries" aria-labelledby="recent">
-    <div class="sectionhead"><h2 id="recent">最近文章</h2>
+    <div class="sectionhead">
+      <div class="section-title">
+        <h2 id="recent">最近文章</h2>
+        <svg class="pen-stroke" viewBox="0 0 103 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12C28 0 57 6 55 22C53 35 35 26 42 16C51 3 79 12 97 35M84 32L98 36L96 23"/>
+        </svg>
+      </div>
       ${categories.length > 1 ? `<div class="tabs" role="group" aria-label="按分类筛选文章">
         <button data-filter="" aria-pressed="true">全部</button>
         ${list(categories, c => `<button data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`)}
@@ -81,7 +88,9 @@ function home(posts) {
       <a class="entry" href="${p.url}">
         ${p.cover ? `<div class="thumb"><img src="${coverSrc(p.cover)}" alt="" ${i>1?'loading="lazy"':''}></div>` : ''}
         <div class="excerpt"><h3>${esc(p.title)}</h3>
-        <p>${esc(p.description)}</p>${metadata(p)}</div>
+        <p>${esc(p.description)}</p>
+        <div class="entry-foot">${metadata(p)}<span class="turn-page" aria-hidden="true">翻开这页 ${icon('arrow')}</span></div>
+        </div>
       </a>
     </article>`) || '<p class="empty">第一篇文章还在路上。</p>'}
     </div>

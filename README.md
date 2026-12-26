@@ -48,7 +48,7 @@ cover: ../images/notebook.webp
 - `category` 默认为随笔。新的分类会自动出现在首页。
 - `cover: false` 可以隐藏列表封面。
 - `draft: true` 让文章暂时不出现在博客里。
-- 修改 [about.md](about.md) 可以更新关于页。编辑或删除 `posts/` 中对应的 Markdown 文件就能修改或移除文章。`images/coast.webp` 是首页背景，请保留它。
+- 修改 [about.md](about.md) 可以更新关于页。编辑或删除 `posts/` 中对应的 Markdown 文件就能修改或移除文章。`images/coast-smile.webp` 是首页背景，请保留它。
 
 ## 本地预览
 
