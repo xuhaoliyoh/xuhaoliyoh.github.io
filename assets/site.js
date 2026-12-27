@@ -13,11 +13,34 @@ theme.onclick = () => {
   themeLabel()
 }
 
-const filters = document.querySelectorAll('[data-filter]')
-for (const filter of filters) filter.onclick = () => {
-  for (const item of filters) item.setAttribute('aria-pressed', item === filter)
-  for (const row of document.querySelectorAll('article[data-category]')) {
-    row.hidden = !!filter.dataset.filter && filter.dataset.filter !== row.dataset.category
+const filters = [...document.querySelectorAll('[data-filter]')]
+if (filters.length) {
+  const rows = document.querySelectorAll('[data-category]')
+  const count = document.querySelector('#count')
+  const empty = document.querySelector('.empty')
+  function selectCategory(button) {
+    const category = button.dataset.filter
+    for (const item of filters) item.setAttribute('aria-pressed', item === button)
+    let visible = 0
+    for (const row of rows) {
+      row.hidden = !!category && category !== row.dataset.category
+      if (!row.hidden) visible++
+    }
+    for (const year of document.querySelectorAll('.year')) {
+      year.hidden = !year.querySelector('[data-category]:not([hidden])')
+    }
+    if (count) count.textContent = visible
+    empty.hidden = visible > 0
+  }
+  const url = new URL(location.href)
+  const current = url.searchParams.get('category')
+  selectCategory(filters.find(item => item.dataset.filter === current) || filters[0])
+  for (const button of filters) button.onclick = () => {
+    selectCategory(button)
+    const category = button.dataset.filter
+    if (category) url.searchParams.set('category', category)
+    else url.searchParams.delete('category')
+    history.replaceState(null, '', url)
   }
 }
 

@@ -35,7 +35,7 @@ function page({ title, description = intro, path, content, image, nav, isPost = 
 <link rel="stylesheet" href="${root}assets/style.css">
 <script defer src="${root}assets/site.js"></script>
 </head>
-<body data-root="${root}"${nav === 'index' ? ' class="journal"' : ''}>
+<body data-root="${root}"${nav === 'index' || isPost ? ' class="journal"' : ''}>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="${root}index.html" aria-label="Liyoh 首页"><img src="${root}assets/duck.svg" alt="" width="42" height="40">Liyoh</a>
   <nav aria-label="主导航">${list(tabs, ([file, name]) =>
@@ -56,10 +56,25 @@ function page({ title, description = intro, path, content, image, nav, isPost = 
 </body></html>`
 }
 
-const metadata = p => `<div class="meta"><time datetime="${p.date}">${icon('calendar')}${p.date.replaceAll('-', '.')}</time><span>${icon('tag')}${esc(p.category)}</span></div>`
+function metadata(p, linkCategory = false) {
+  const label = icon('tag') + esc(p.category)
+  const category = linkCategory
+    ? `<a href="../index.html?category=${encodeURIComponent(p.category)}#articles" aria-label="查看${esc(p.category)}分类的文章">${label}</a>`
+    : `<span>${label}</span>`
+  return `<div class="meta"><time datetime="${p.date}">${icon('calendar')}${p.date.replaceAll('-', '.')}</time>${category}</div>`
+}
+
+function filters(posts) {
+  const categories = new Set(['随笔', '技术', ...posts.map(p => p.category)])
+  return `<div class="tabs" role="group" aria-label="按分类筛选文章">
+    <button data-filter="" aria-pressed="true">全部</button>
+    ${list([...categories], c => `<button data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`)}
+  </div>`
+}
+
+const empty = '<p class="empty" role="status" hidden>这个分类下还没有文章。</p>'
 
 function home(posts) {
-  const categories = Array.from(new Set(posts.map(p => p.category)))
   return page({ path: '', nav: 'index', content: `
   <section class="hero" aria-labelledby="hello">
     <img class="scene" src="${banner}" fetchpriority="high" alt="戴蓝领巾的小黄鸭坐在海边的草坡上，笑着挥动翅膀">
@@ -70,7 +85,7 @@ function home(posts) {
       <a href="feed.xml" title="RSS 订阅" aria-label="RSS 订阅">${icon('rss')}</a></div>
     </div>
   </section>
-  <section class="wrap entries" aria-labelledby="recent">
+  <section class="wrap entries" id="articles" aria-labelledby="recent">
     <div class="sectionhead">
       <div class="section-title">
         <h2 id="recent">最近文章</h2>
@@ -78,10 +93,7 @@ function home(posts) {
           <path d="M3 12C28 0 57 6 55 22C53 35 35 26 42 16C51 3 79 12 97 35M84 32L98 36L96 23"/>
         </svg>
       </div>
-      ${categories.length > 1 ? `<div class="tabs" role="group" aria-label="按分类筛选文章">
-        <button data-filter="" aria-pressed="true">全部</button>
-        ${list(categories, c => `<button data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`)}
-      </div>` : ''}
+      ${filters(posts)}
     </div>
     <div class="list">
     ${list(posts, (p,i) => `<article data-category="${esc(p.category)}">
@@ -92,7 +104,8 @@ function home(posts) {
         <div class="entry-foot">${metadata(p)}<span class="turn-page" aria-hidden="true">翻开这页 ${icon('arrow')}</span></div>
         </div>
       </a>
-    </article>`) || '<p class="empty">第一篇文章还在路上。</p>'}
+    </article>`)}
+    ${empty}
     </div>
   </section>` })
 }
@@ -100,21 +113,32 @@ function home(posts) {
 function archive(posts) {
   const years = Map.groupBy(posts, p => p.date.slice(0,4))
   return page({title:'归档', path:'archive.html', nav:'archive', content:`
-    <section class="reading archive"><h1>文章归档 <small>共 ${posts.length} 篇</small></h1>
-    ${list([...years], ([year, group]) => `<h2>${year}</h2>
-      ${list(group, p => `<a href="${p.url}"><time>${p.date.slice(5).replace('-','.')}</time>
-        <strong>${esc(p.title)}</strong><small>${esc(p.category)}</small></a>`)}`)}
+    <section class="reading archive">
+    <div class="sectionhead">
+      <h1>文章归档 <small aria-live="polite">共 <span id="count">${posts.length}</span> 篇</small></h1>
+      ${filters(posts)}
+    </div>
+    ${list([...years], ([year, group]) => `<section class="year"><h2>${year}</h2>
+      ${list(group, p => `<a href="${p.url}" data-category="${esc(p.category)}"><time>${p.date.slice(5).replace('-','.')}</time>
+        <strong>${esc(p.title)}</strong><small>${esc(p.category)}</small></a>`)}
+    </section>`)}
+    ${empty}
     </section>` })
 }
 
 function article(p, other) {
+  const cover = p.cover && coverSrc(p.cover, '../')
   return page({ title: p.title, path: p.url, description:p.description, image:p.cover, isPost:true,
-    content:`<article class="reading">
-    <a href="../index.html" class="back">${icon('arrow')} 所有文章</a>
-    <h1>${esc(p.title)}</h1>${metadata(p)}
+    content:`<div class="story">
+    <a href="../index.html#articles" class="back">${icon('arrow')} 所有文章</a>
+    <article class="reading">
+    <header class="story-head">
+      <div><h1><span>${esc(p.title)}</span></h1>${metadata(p, true)}</div>
+      ${cover && !p.content.includes(`src="${cover}"`) ? `<div class="thumb"><img src="${cover}" alt=""></div>` : ''}
+    </header>
     <div class="prose">${p.content}</div>
     <div class="after"><a href="../archive.html">文章归档</a>${other ? `<a href="../${other.url}">${esc(other.title)} ${icon('arrow')}</a>` : ''}</div>
-  </article>` })
+  </article></div>` })
 }
 
 function feed(posts) {
